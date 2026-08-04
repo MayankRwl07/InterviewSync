@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  # The FastAPI application container
+  api:
+    build: .
+    container_name: interview_scheduler_api
+    ports:
+      - "8000:8000"               # host_port:container_port
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    volumes:
+      - .:/app                     # mount local code into the container — enables live reload during dev
+    restart: unless-stopped
+
+  # The MongoDB database container
+  mongodb:
+    image: mongo:7
+    container_name: interview_scheduler_db
+    ports:
+      - "27017:27017"              # expose Mongo so you can inspect it with Compass locally
+    volumes:
+      - mongo_data:/data/db         # persist database files outside the container
+    restart: unless-stopped
+
+# Named volume for MongoDB data.
+# Without this, all data would be wiped every time the container is removed.
+volumes:
+  mongo_data:

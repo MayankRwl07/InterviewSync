@@ -1,0 +1,697 @@
+{
+  "info": {
+    "name": "Interview Scheduling System API",
+    "description": "Postman collection for the Interview Scheduling System backend (FastAPI + MongoDB + JWT).\n\nImport this file into Postman, then set the `base_url` and `access_token` collection variables (the login request auto-fills `access_token` for you via a test script).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "recruiter_token", "value": "", "type": "string" },
+    { "key": "student_token", "value": "", "type": "string" },
+    { "key": "coordinator_token", "value": "", "type": "string" },
+    { "key": "slot_id", "value": "", "type": "string" },
+    { "key": "complaint_id", "value": "", "type": "string" },
+    { "key": "notification_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register - Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aditi Sharma\",\n  \"email\": \"aditi@college.edu\",\n  \"password\": \"secret123\",\n  \"role\": \"student\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "description": "Registers a new student account."
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/register" },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"name\": \"Aditi Sharma\",\n  \"email\": \"aditi@college.edu\",\n  \"role\": \"student\"\n}"
+            },
+            {
+              "name": "400 Email already exists",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/register" },
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"detail\": \"An account with this email already exists\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register - Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Mehta\",\n  \"email\": \"rohan@google.com\",\n  \"password\": \"secret123\",\n  \"role\": \"recruiter\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/register" },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n  \"name\": \"Rohan Mehta\",\n  \"email\": \"rohan@google.com\",\n  \"role\": \"recruiter\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register - Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Nair\",\n  \"email\": \"priya@college.edu\",\n  \"password\": \"secret123\",\n  \"role\": \"coordinator\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/register" },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"aa11bb22-cc33-4f8f-9a1e-1b234abcd111\",\n  \"name\": \"Priya Nair\",\n  \"email\": \"priya@college.edu\",\n  \"role\": \"coordinator\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login - Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Auto-save the token so other requests in this collection can use it",
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set('access_token', data.access_token);",
+                  "    pm.collectionVariables.set('student_token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aditi@college.edu\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/login" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\"\n}"
+            },
+            {
+              "name": "401 Invalid credentials",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/login" },
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"detail\": \"Invalid email or password\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login - Recruiter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set('recruiter_token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rohan@google.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/login" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login - Coordinator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set('coordinator_token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"priya@college.edu\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/auth/login" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"token_type\": \"bearer\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/auth/me" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"name\": \"Aditi Sharma\",\n  \"email\": \"aditi@college.edu\",\n  \"role\": \"student\"\n}"
+            },
+            {
+              "name": "401 Invalid/expired token",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/auth/me" },
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"detail\": \"Token has expired, please login again\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Interview Slots",
+      "item": [
+        {
+          "name": "Create Slot (Recruiter)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.id) { pm.collectionVariables.set('slot_id', data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{recruiter_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_name\": \"Google\",\n  \"position\": \"SDE Intern\",\n  \"start_time\": \"2026-08-10T10:00:00\",\n  \"end_time\": \"2026-08-10T10:30:00\",\n  \"notes\": \"Bring laptop, DSA round\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/slots/", "host": ["{{base_url}}"], "path": ["slots", ""] }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/" },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n  \"company_name\": \"Google\",\n  \"position\": \"SDE Intern\",\n  \"start_time\": \"2026-08-10T10:00:00\",\n  \"end_time\": \"2026-08-10T10:30:00\",\n  \"status\": \"available\",\n  \"student_id\": null,\n  \"student_name\": null,\n  \"notes\": \"Bring laptop, DSA round\"\n}"
+            },
+            {
+              "name": "409 Overlaps with existing slot",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/" },
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"detail\": \"This slot overlaps with another slot you've already created\"\n}"
+            },
+            {
+              "name": "403 Wrong role",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/" },
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"detail\": \"This action requires one of these roles: ['recruiter']\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Available Slots",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": { "raw": "{{base_url}}/slots/available", "host": ["{{base_url}}"], "path": ["slots", "available"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/slots/available" },
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n    \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n    \"company_name\": \"Google\",\n    \"position\": \"SDE Intern\",\n    \"start_time\": \"2026-08-10T10:00:00\",\n    \"end_time\": \"2026-08-10T10:30:00\",\n    \"status\": \"available\",\n    \"student_id\": null,\n    \"student_name\": null,\n    \"notes\": \"Bring laptop, DSA round\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get My Slots",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiter_token}}" }],
+            "url": { "raw": "{{base_url}}/slots/my", "host": ["{{base_url}}"], "path": ["slots", "my"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/slots/my" },
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n    \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n    \"company_name\": \"Google\",\n    \"position\": \"SDE Intern\",\n    \"start_time\": \"2026-08-10T10:00:00\",\n    \"end_time\": \"2026-08-10T10:30:00\",\n    \"status\": \"available\",\n    \"student_id\": null,\n    \"student_name\": null,\n    \"notes\": \"Bring laptop, DSA round\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Book Slot (Student)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/book",
+              "host": ["{{base_url}}"],
+              "path": ["slots", "{{slot_id}}", "book"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/{{slot_id}}/book" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n  \"company_name\": \"Google\",\n  \"position\": \"SDE Intern\",\n  \"start_time\": \"2026-08-10T10:00:00\",\n  \"end_time\": \"2026-08-10T10:30:00\",\n  \"status\": \"booked\",\n  \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"student_name\": \"Aditi Sharma\",\n  \"notes\": \"Bring laptop, DSA round\"\n}"
+            },
+            {
+              "name": "409 Slot already booked",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/{{slot_id}}/book" },
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"detail\": \"This slot is no longer available. It may have just been booked by someone else.\"\n}"
+            },
+            {
+              "name": "409 Student has clashing interview",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/{{slot_id}}/book" },
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"detail\": \"You already have another interview booked during this time\"\n}"
+            },
+            {
+              "name": "404 Slot not found",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/slots/{{slot_id}}/book" },
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"detail\": \"Interview slot not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reschedule Slot (Recruiter)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{recruiter_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"2026-08-11T14:00:00\",\n  \"end_time\": \"2026-08-11T14:30:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}/reschedule",
+              "host": ["{{base_url}}"],
+              "path": ["slots", "{{slot_id}}", "reschedule"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/slots/{{slot_id}}/reschedule" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n  \"company_name\": \"Google\",\n  \"position\": \"SDE Intern\",\n  \"start_time\": \"2026-08-11T14:00:00\",\n  \"end_time\": \"2026-08-11T14:30:00\",\n  \"status\": \"booked\",\n  \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"student_name\": \"Aditi Sharma\",\n  \"notes\": \"Bring laptop, DSA round\"\n}"
+            },
+            {
+              "name": "409 New time overlaps",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/slots/{{slot_id}}/reschedule" },
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"detail\": \"New time overlaps with one of your other slots\"\n}"
+            },
+            {
+              "name": "403 Not the owning recruiter",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/slots/{{slot_id}}/reschedule" },
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"detail\": \"You can only reschedule your own interview slots\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Slot",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiter_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["slots", "{{slot_id}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "DELETE", "url": "{{base_url}}/slots/{{slot_id}}" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n  \"company_name\": \"Google\",\n  \"position\": \"SDE Intern\",\n  \"start_time\": \"2026-08-11T14:00:00\",\n  \"end_time\": \"2026-08-11T14:30:00\",\n  \"status\": \"cancelled\",\n  \"student_id\": null,\n  \"student_name\": null,\n  \"notes\": \"Bring laptop, DSA round\"\n}"
+            },
+            {
+              "name": "400 Already cancelled",
+              "originalRequest": { "method": "DELETE", "url": "{{base_url}}/slots/{{slot_id}}" },
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"detail\": \"This slot is already cancelled\"\n}"
+            },
+            {
+              "name": "403 Not authorized",
+              "originalRequest": { "method": "DELETE", "url": "{{base_url}}/slots/{{slot_id}}" },
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"detail\": \"You are not allowed to cancel this interview\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Student Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": { "raw": "{{base_url}}/dashboard/student", "host": ["{{base_url}}"], "path": ["dashboard", "student"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/dashboard/student" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"upcoming_interviews\": [\n    {\n      \"id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n      \"recruiter_id\": \"c1a2b3d4-5678-4f8f-9a1e-1b234abcd999\",\n      \"company_name\": \"Google\",\n      \"position\": \"SDE Intern\",\n      \"start_time\": \"2026-08-11T14:00:00\",\n      \"end_time\": \"2026-08-11T14:30:00\",\n      \"status\": \"booked\",\n      \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n      \"student_name\": \"Aditi Sharma\",\n      \"notes\": \"Bring laptop, DSA round\"\n    }\n  ],\n  \"past_interviews\": [],\n  \"cancelled_interviews\": [],\n  \"total_booked\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Recruiter Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiter_token}}" }],
+            "url": { "raw": "{{base_url}}/dashboard/recruiter", "host": ["{{base_url}}"], "path": ["dashboard", "recruiter"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/dashboard/recruiter" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"total_slots_created\": 3,\n  \"available_slots\": 1,\n  \"booked_slots\": 1,\n  \"cancelled_slots\": 1,\n  \"upcoming_slots\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Coordinator Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{coordinator_token}}" }],
+            "url": { "raw": "{{base_url}}/dashboard/coordinator", "host": ["{{base_url}}"], "path": ["dashboard", "coordinator"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/dashboard/coordinator" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"total_students_registered\": 42,\n  \"total_recruiters_registered\": 8,\n  \"total_slots\": 60,\n  \"total_booked_interviews\": 35,\n  \"total_available_slots\": 20,\n  \"total_cancelled_slots\": 5,\n  \"upcoming_interviews_next_7_days\": []\n}"
+            },
+            {
+              "name": "403 Wrong role",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/dashboard/coordinator" },
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"detail\": \"This action requires one of these roles: ['coordinator']\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (Array.isArray(data) && data.length > 0) {",
+                  "    pm.collectionVariables.set('notification_id', data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiter_token}}" }],
+            "url": { "raw": "{{base_url}}/notifications/", "host": ["{{base_url}}"], "path": ["notifications", ""] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/notifications/" },
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": \"bb22cc33-dd44-4f8f-9a1e-1b234abcd222\",\n    \"type\": \"slot_booked\",\n    \"title\": \"New interview booked\",\n    \"message\": \"Aditi Sharma booked your SDE Intern slot at Google\",\n    \"related_slot_id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n    \"is_read\": false,\n    \"created_at\": \"2026-08-01T09:15:00\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{recruiter_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/notifications/{{notification_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "{{notification_id}}", "read"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/notifications/{{notification_id}}/read" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Notification marked as read\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Complaints",
+      "item": [
+        {
+          "name": "File Complaint (Student)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.id) { pm.collectionVariables.set('complaint_id', data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{student_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"related_slot_id\": \"{{slot_id}}\",\n  \"subject\": \"Recruiter didn't join the call\",\n  \"description\": \"I was on the call at the scheduled time but no one from Google joined for 20 minutes.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/complaints/", "host": ["{{base_url}}"], "path": ["complaints", ""] }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/complaints/" },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"dd44ee55-ff66-4f8f-9a1e-1b234abcd333\",\n  \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"related_slot_id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"subject\": \"Recruiter didn't join the call\",\n  \"description\": \"I was on the call at the scheduled time but no one from Google joined for 20 minutes.\",\n  \"status\": \"open\",\n  \"coordinator_remarks\": null,\n  \"resolved_by\": null,\n  \"created_at\": \"2026-08-01T10:00:00\"\n}"
+            },
+            {
+              "name": "403 Not your interview",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/complaints/" },
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\n  \"detail\": \"You can only file a complaint against your own interview\"\n}"
+            },
+            {
+              "name": "404 Slot not found",
+              "originalRequest": { "method": "POST", "url": "{{base_url}}/complaints/" },
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"detail\": \"Related interview slot not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Complaints (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{student_token}}" }],
+            "url": { "raw": "{{base_url}}/complaints/my", "host": ["{{base_url}}"], "path": ["complaints", "my"] }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/complaints/my" },
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": \"dd44ee55-ff66-4f8f-9a1e-1b234abcd333\",\n    \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n    \"related_slot_id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n    \"subject\": \"Recruiter didn't join the call\",\n    \"description\": \"I was on the call at the scheduled time but no one from Google joined for 20 minutes.\",\n    \"status\": \"open\",\n    \"coordinator_remarks\": null,\n    \"resolved_by\": null,\n    \"created_at\": \"2026-08-01T10:00:00\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get All Complaints (Coordinator)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{coordinator_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/complaints/?status=open",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", ""],
+              "query": [{ "key": "status", "value": "open", "description": "optional filter: open | in_review | resolved | rejected" }]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "url": "{{base_url}}/complaints/?status=open" },
+              "status": "OK",
+              "code": 200,
+              "body": "[\n  {\n    \"id\": \"dd44ee55-ff66-4f8f-9a1e-1b234abcd333\",\n    \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n    \"related_slot_id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n    \"subject\": \"Recruiter didn't join the call\",\n    \"description\": \"I was on the call at the scheduled time but no one from Google joined for 20 minutes.\",\n    \"status\": \"open\",\n    \"coordinator_remarks\": null,\n    \"resolved_by\": null,\n    \"created_at\": \"2026-08-01T10:00:00\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Update Complaint Status (Coordinator)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{coordinator_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"coordinator_remarks\": \"Spoke to the recruiter, a make-up interview has been scheduled.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/complaints/{{complaint_id}}/status",
+              "host": ["{{base_url}}"],
+              "path": ["complaints", "{{complaint_id}}", "status"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/complaints/{{complaint_id}}/status" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"dd44ee55-ff66-4f8f-9a1e-1b234abcd333\",\n  \"student_id\": \"8f14e45f-ceea-4f8f-9a1e-1b234abcd567\",\n  \"related_slot_id\": \"9a1b2c3d-4e5f-6789-abcd-ef0123456789\",\n  \"subject\": \"Recruiter didn't join the call\",\n  \"description\": \"I was on the call at the scheduled time but no one from Google joined for 20 minutes.\",\n  \"status\": \"resolved\",\n  \"coordinator_remarks\": \"Spoke to the recruiter, a make-up interview has been scheduled.\",\n  \"resolved_by\": \"aa11bb22-cc33-4f8f-9a1e-1b234abcd111\",\n  \"created_at\": \"2026-08-01T10:00:00\"\n}"
+            },
+            {
+              "name": "400 Already closed",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/complaints/{{complaint_id}}/status" },
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"detail\": \"This complaint has already been closed\"\n}"
+            },
+            {
+              "name": "404 Not found",
+              "originalRequest": { "method": "PUT", "url": "{{base_url}}/complaints/{{complaint_id}}/status" },
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"detail\": \"Complaint not found\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
